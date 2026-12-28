@@ -5,3 +5,5 @@ footer{border-top:1px solid #ffffff16;padding:18px 0 24px;color:#9985a7;font-siz
 @media(max-width:700px){.header-inner,main{padding:0 16px}header{height:60px}.brand{font-size:13px;gap:7px}.mark{width:30px;height:30px}nav a{font-size:12px;padding:7px 9px}.page{background-size:auto 470px}.hero{grid-template-columns:1fr;gap:13px;padding:20px 0}.art{grid-row:1}.art img{width:145px}.hero p{font-size:15px}.lower,.download-grid{grid-template-columns:1fr}.lower{gap:20px}.news-card img{height:120px}}
 
 .news-card summary{cursor:pointer;color:#e5a2dc;font-size:13px;font-weight:600;margin-top:10px}.news-card details p{margin-top:10px}.news-card p[hidden]{display:none}
+
+.social-icon{background:transparent;flex:0 0 38px}.social-icon img{width:100%;height:100%;object-fit:contain;display:block}
