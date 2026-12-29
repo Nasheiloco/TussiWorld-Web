@@ -16,3 +16,4 @@ footer{border-top:1px solid #ffffff16;padding:18px 0 24px;color:#9985a7;font-siz
 .download-card .device img{width:32px;height:32px;max-width:32px;max-height:32px;object-fit:contain;display:block}
 
 .news-date{display:block;color:#bbaac8;font-size:12px;margin:0 0 8px}
+.news-status{min-height:18px;margin:-5px 0 8px;color:#bbaac8;font-size:12px}.section-title button:disabled{opacity:.6;cursor:wait}.section-title button:disabled{animation:news-refresh-spin .8s linear infinite}@keyframes news-refresh-spin{to{transform:rotate(360deg)}}

@@ -48,18 +48,70 @@ function renderNews(data,tag){
  }
  if(!seen.size)newsList.textContent='Todavía no hay novedades publicadas.';
 }
-async function loadNews(){
+let lastNewsKey='';
+let newsLoading=false;
+const newsStatus=document.createElement('div');
+newsStatus.className='news-status';
+newsStatus.setAttribute('role','status');
+const refresh=document.getElementById('refreshNews');
+if(refresh)refresh.parentElement.after(newsStatus);
+async function loadNews(manual=false){
  if(!newsList)return;
+ if(newsLoading)return;
+ newsLoading=true;
+ if(manual&&refresh){refresh.disabled=true;newsStatus.textContent='Consultando novedades…'}
  if(!newsList.querySelector('.news-card') && window.TUSSI_NEWS)renderNews(window.TUSSI_NEWS,window.TUSSI_NEWS.releaseTag);
  try{
-  const response=await fetch('news.json?t='+Date.now(),{cache:'no-store'});
-  if(!response.ok)return;
-  const data=await response.json();
-  if(data.news)renderNews(data,data.releaseTag);
- }catch(e){}
+  let data=null;
+  try{
+   const response=await fetch(releases+'/latest?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('GitHub no respondió');
+   const release=await response.json();
+   const match=(release.body||'').match(/<!-- TUSSIWORLD_NEWS:([A-Za-z0-9+/=]+) -->/);
+   if(match){
+    const bytes=Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0));
+    data=JSON.parse(new TextDecoder().decode(bytes));
+    if(data.sourceAssetId){
+     const asset=await fetch('https://api.github.com/repos/'+repo+'/releases/assets/'+data.sourceAssetId+'?t='+Date.now(),{headers:{Accept:'application/octet-stream'},cache:'no-store',signal:AbortSignal.timeout(15000)});
+     if(asset.ok){
+      const payload=await asset.text();
+      try{const actual=JSON.parse(payload);if(actual.news&&actual.releaseTag===data.releaseTag)data=actual}catch(e){}
+     }
+    }
+   }
+  }catch(e){}
+  if(!data?.news){
+   try{
+    const releasesResponse=await fetch(releases+'?per_page=100&t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(releasesResponse.ok){
+     const releasesData=await releasesResponse.json();
+     const tags=releasesData.filter(x=>!x.draft&&/^\d+\.\d+\.\d+$/.test(x.tag_name||'')).sort((a,b)=>{
+      const av=a.tag_name.split('.').map(Number),bv=b.tag_name.split('.').map(Number);
+      return bv[0]-av[0]||bv[1]-av[1]||bv[2]-av[2]
+     });
+     const release=tags[0],match=(release?.body||'').match(/<!-- TUSSIWORLD_NEWS:([A-Za-z0-9+/=]+) -->/);
+     if(match){const bytes=Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0));data=JSON.parse(new TextDecoder().decode(bytes))}
+    }
+   }catch(e){}
+  }
+  const live=!!data?.news;
+  if(!live){
+   const response=await fetch('news.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('No se pudo consultar la copia web');
+   data=await response.json();
+  }
+  if(!data.news)throw Error('Noticias inválidas');
+  const key=JSON.stringify(data);
+  if(key!==lastNewsKey){renderNews(data,data.releaseTag);lastNewsKey=key}
+  if(manual)newsStatus.textContent=live?'Novedades actualizadas.':'Se consultó la última copia publicada.';
+ }catch(e){
+  if(manual)newsStatus.textContent='No se pudieron consultar las novedades. Intentá de nuevo.';
+ }finally{
+  newsLoading=false;
+  if(refresh)refresh.disabled=false;
+ }
 }
-const refresh=document.getElementById('refreshNews');
-if(refresh)refresh.onclick=loadNews;
+if(refresh)refresh.onclick=()=>loadNews(true);
 loadNews();
 if(newsList){
  setInterval(()=>{if(!document.hidden)loadNews()},300000);
