@@ -25,7 +25,18 @@ function renderNews(data,tag){
   const body=document.createElement('p');
   const clean=n.body.trim();
   body.textContent=clean.length>160?clean.slice(0,157).trimEnd()+'…':clean;
-  content.append(label,title,body);
+  content.append(label,title);
+  if(Number.isFinite(n.publishedAt) && n.publishedAt>0){
+   const date=new Date(n.publishedAt);
+   if(!Number.isNaN(date.getTime())){
+    const time=document.createElement('time');time.className='news-date';time.dateTime=date.toISOString();
+    time.textContent=new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Argentina/Buenos_Aires'}).format(date)+' · hora Argentina';
+    content.append(time);
+   }
+  }else{
+   const time=document.createElement('small');time.className='news-date';time.textContent='Fecha de publicación no disponible';content.append(time);
+  }
+  content.append(body);
   if(clean.length>160){
    const details=document.createElement('details'),summary=document.createElement('summary'),full=document.createElement('p');
    summary.textContent='Leer novedad completa';full.textContent=clean;
@@ -39,19 +50,21 @@ function renderNews(data,tag){
 }
 async function loadNews(){
  if(!newsList)return;
- if(window.TUSSI_NEWS)renderNews(window.TUSSI_NEWS);
+ if(!newsList.querySelector('.news-card') && window.TUSSI_NEWS)renderNews(window.TUSSI_NEWS,window.TUSSI_NEWS.releaseTag);
  try{
-  const response=await fetch(releases+'/latest');if(!response.ok)return;
-  const release=await response.json();
-  const asset=(release.assets||[]).find(a=>a.name==='current.json');if(!asset)return;
-  const result=await fetch(asset.url,{headers:{Accept:'application/octet-stream'}});
-  if(!result.ok)return;
-  const data=await result.json();if(data.news)renderNews(data,release.tag_name);
+  const response=await fetch('news.json?t='+Date.now(),{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(data.news)renderNews(data,data.releaseTag);
  }catch(e){}
 }
 const refresh=document.getElementById('refreshNews');
 if(refresh)refresh.onclick=loadNews;
 loadNews();
+if(newsList){
+ setInterval(()=>{if(!document.hidden)loadNews()},300000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNews()});
+}
 (async()=>{
  if(!document.getElementById('pcDownload'))return;
  try{
