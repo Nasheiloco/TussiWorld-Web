@@ -24,6 +24,3 @@ footer{border-top:1px solid #ffffff16;padding:18px 0 24px;color:#9985a7;font-siz
 .guide-section .social-section{margin-top:30px}.guide-section .social-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.guide-section .social{min-width:0;padding:12px}.guide-section .social b{margin-left:auto}
 @media(max-width:800px){.guide-section .social-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:500px){.guide-section .social-list{grid-template-columns:1fr}}
-
-.below-video-news{margin-top:30px}.below-video-news .section-title{margin-bottom:12px}.below-video-news .news-card img{height:78px}.below-video-news .news-content{padding:10px 13px}.below-video-news .news-content h3{font-size:15px}.below-video-news .news-content p{font-size:12px;line-height:1.4}.home-rail .social-list{grid-template-columns:1fr;gap:10px}.home-rail .social{flex-wrap:nowrap;padding:12px}.home-rail .social-icon{width:34px;height:34px;min-width:34px}.home-rail .social-icon img{width:25px;height:25px}.home-rail .social strong{font-size:14px}.home-rail .social small{font-size:11px}
-@media(max-width:800px){.below-video-news{margin-top:24px}}
