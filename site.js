@@ -44,7 +44,7 @@ function renderNews(data,tag){
    details.addEventListener('toggle',()=>{body.hidden=details.open;summary.textContent=details.open?'Cerrar novedad':'Leer novedad completa'});
   }
   card.append(content);newsList.append(card);
-  if(seen.size>=4)break;
+  if(seen.size>=2)break;
  }
  if(!seen.size)newsList.textContent='Todavía no hay novedades publicadas.';
 }
